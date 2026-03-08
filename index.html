@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gas Chromatography</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #061828 0%, #0d2a3a 25%, #0a1f30 50%, #061828 75%, #0d2435 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    overflow: hidden; position: relative;
+  }
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .particle  { position: absolute; border-radius: 50%; opacity: 0; animation: float linear infinite; }
+  @keyframes float {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+  .accent-top {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #00ffff, #0088ff, #00ffaa, #00ccff, #00ffff);
+    z-index: 10; opacity: 0.85;
+  }
+  .accent-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #00ffff, #00ccff, #00ffaa, #0088ff, #00ffff);
+    z-index: 10; opacity: 0.85;
+  }
+  .card {
+    position: relative; z-index: 1; text-align: center;
+    padding: 60px 50px; max-width: 700px; width: 90%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,255,255,0.15); border-radius: 24px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 60px rgba(0,200,255,0.06), inset 0 1px 0 rgba(255,255,255,0.05);
+    animation: cardFadeIn 1s ease-out;
+  }
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .icon { width: 80px; height: 80px; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; }
+  .column-icon {
+    position: relative; width: 28px; height: 70px;
+    border: 3px solid rgba(0,255,255,0.5); border-radius: 14px;
+    background: linear-gradient(180deg, rgba(0,200,255,0.1), rgba(0,100,200,0.15));
+    box-shadow: 0 0 20px rgba(0,200,255,0.25);
+  }
+  .column-icon::before {
+    content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle, #00ffff, #0088ff);
+    box-shadow: 0 0 12px #00ffff; animation: bpulse 2s ease-in-out infinite;
+  }
+  .column-icon::after {
+    content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #00ffaa, #00ccff);
+    box-shadow: 0 0 10px #00ffaa; animation: bpulse 2s ease-in-out infinite 1s;
+  }
+  @keyframes bpulse {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    50%       { transform: translateX(-50%) scale(1.3); opacity: 0.7; }
+  }
+  .title {
+    font-size: 3.2rem; font-weight: 700; letter-spacing: 2px; margin-bottom: 16px;
+    background: linear-gradient(135deg, #e0f8ff 0%, #88ddff 30%, #00ffcc 60%, #aaeeff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 1.1rem; color: rgba(160,210,230,0.7); letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 40px; font-weight: 300;
+  }
+  .cta-btn {
+    display: inline-block; padding: 16px 48px; font-size: 1.05rem; font-weight: 600;
+    letter-spacing: 1px; color: #fff; text-decoration: none; border: none; border-radius: 50px;
+    background: linear-gradient(135deg, #0077cc 0%, #006688 50%, #005566 100%);
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,180,220,0.4); animation: btnGlow 3s ease-in-out infinite;
+  }
+  @keyframes btnGlow {
+    0%, 100% { box-shadow: 0 4px 20px rgba(0,180,220,0.4); }
+    50%       { box-shadow: 0 4px 35px rgba(0,220,255,0.6), 0 0 60px rgba(0,180,220,0.2); }
+  }
+  .cta-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 40px rgba(0,200,255,0.55); }
+  .cta-btn:active { transform: translateY(-1px) scale(1.01); }
+  .cta-btn::before {
+    content: ''; position: absolute; top: -50%; left: -60%; width: 200%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: rotate(25deg); animation: shimmer 4s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%, 100% { left: -60%; } 50% { left: 60%; } }
+  .btn-arrow { display: inline-block; margin-left: 8px; transition: transform 0.3s ease; }
+  .cta-btn:hover .btn-arrow { transform: translateX(4px); }
+  .footer-note { margin-top: 36px; font-size: 0.8rem; color: rgba(130,170,190,0.4); letter-spacing: 1px; }
+  @media (max-width: 600px) {
+    .card { padding: 40px 24px; }
+    .title { font-size: 2rem; letter-spacing: 1px; }
+    .subtitle { font-size: 0.9rem; letter-spacing: 2px; }
+    .cta-btn { padding: 14px 36px; font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+<div class="accent-top"></div>
+<div class="accent-bottom"></div>
+<div class="particles" id="particles"></div>
+<div class="card">
+  <div class="icon"><div class="column-icon"></div></div>
+  <h1 class="title">Gas Chromatography</h1>
+  <p class="subtitle">Principle, Instrumentation &amp; Applications</p>
+  <a href="simulation.html" class="cta-btn">
+    Launch Simulator <span class="btn-arrow">&rarr;</span>
+  </a>
+  <p class="footer-note">Interactive 3D Simulation</p>
+</div>
+<script>
+  (function() {
+    var container = document.getElementById('particles');
+    var colors = [
+      'rgba(0,255,255,0.5)','rgba(0,180,255,0.4)','rgba(0,255,170,0.4)',
+      'rgba(68,68,255,0.35)','rgba(0,200,200,0.45)','rgba(100,220,255,0.4)',
+      'rgba(255,68,68,0.3)','rgba(68,255,68,0.3)'
+    ];
+    for (var i = 0; i < 30; i++) {
+      var p = document.createElement('div');
+      p.className = 'particle';
+      var size = Math.random() * 4 + 2;
+      p.style.width  = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left   = Math.random() * 100 + '%';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      p.style.animationDelay    = (Math.random() * 10) + 's';
+      container.appendChild(p);
+    }
+  })();
+</script>
+</body>
+</html>
